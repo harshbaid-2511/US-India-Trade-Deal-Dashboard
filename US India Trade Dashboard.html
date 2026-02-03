@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US-India Trade Deal: Industry Impact Dashboard</title>
+    <style>
+        :root {
+            --color-white: rgba(255, 255, 255, 1);
+            --color-black: rgba(0, 0, 0, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-charcoal-700: rgba(31, 33, 33, 1);
+            --color-charcoal-800: rgba(38, 40, 40, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-red-400: rgba(255, 84, 89, 1);
+            --color-orange-400: rgba(230, 129, 97, 1);
+            --color-green-500: rgba(34, 197, 94, 1);
+            --color-brown-600-rgb: 94, 82, 64;
+            --color-teal-500-rgb: 33, 128, 141;
+            --color-gray-400-rgb: 119, 124, 124;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-background: var(--color-charcoal-700);
+                --color-surface: var(--color-charcoal-800);
+                --color-text: var(--color-gray-200);
+                --color-primary: var(--color-teal-300);
+                --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+                --color-card-bg: var(--color-charcoal-800);
+            }
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --color-background: var(--color-cream-50);
+                --color-surface: var(--color-cream-100);
+                --color-text: rgba(19, 52, 59, 1);
+                --color-primary: var(--color-teal-500);
+                --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+                --color-card-bg: var(--color-cream-100);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-background);
+            color: var(--color-text);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--color-primary);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        .deal-summary {
+            background: var(--color-card-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .deal-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .metric {
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--color-primary);
+            display: block;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 1px solid var(--color-border);
+            background: var(--color-surface);
+            color: var(--color-text);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .filter-btn.active {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .industries-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .industry-card {
+            background: var(--color-card-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 24px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .industry-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .industry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .industry-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .impact-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .impact-high {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--color-green-500);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .impact-neutral {
+            background: rgba(230, 129, 97, 0.15);
+            color: var(--color-orange-400);
+            border: 1px solid rgba(230, 129, 97, 0.3);
+        }
+
+        .impact-negative {
+            background: rgba(255, 84, 89, 0.15);
+            color: var(--color-red-400);
+            border: 1px solid rgba(255, 84, 89, 0.3);
+        }
+
+        .tariff-change {
+            font-size: 1.1rem;
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(var(--color-teal-500-rgb), 0.1);
+            border-radius: 6px;
+        }
+
+        .details {
+            margin-top: 15px;
+            line-height: 1.8;
+        }
+
+        .detail-item {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .detail-item::before {
+            content: "•";
+            position: absolute;
+            left: 5px;
+            color: var(--color-primary);
+        }
+
+        .key-companies {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .company-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            margin: 4px;
+            background: rgba(var(--color-teal-500-rgb), 0.15);
+            border-radius: 5px;
+            font-size: 0.85rem;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .logo-container {
+            margin-bottom: 20px;
+        }
+
+        .company-logo {
+            max-width: 300px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .contact-section {
+            background: var(--color-card-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .contact-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 15px;
+        }
+
+        .contact-details {
+            margin: 20px 0;
+            font-size: 1.1rem;
+        }
+
+        .contact-link {
+            color: var(--color-primary);
+            text-decoration: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .contact-link:hover {
+            opacity: 0.7;
+        }
+
+        .disclaimer {
+            background: rgba(var(--color-teal-500-rgb), 0.1);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 40px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            opacity: 0.8;
+        }
+
+        .disclaimer-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--color-primary);
+        }
+
+        @media (max-width: 768px) {
+            .company-logo {
+                max-width: 200px;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .industries-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .deal-metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <img src="https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/d021ddc0-61bd-425c-8ab4-40e73d29552a" alt="Chansar Insurance Brokers LLP" class="company-logo">
+            </div>
+            <h1>🇮🇳 🇺🇸 US-India Trade Deal Impact Dashboard</h1>
+            <p class="subtitle">Analysis of Industry-Specific Impact (February 2026)</p>
+        </header>
+
+        <div class="deal-summary">
+            <h2>Trade Deal Highlights</h2>
+            <div class="deal-metrics">
+                <div class="metric">
+                    <span class="metric-value">25% → 18%</span>
+                    <span class="metric-label">US Tariff Reduction</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-value">$500B</span>
+                    <span class="metric-label">India's Purchase Commitment</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-value">Zero</span>
+                    <span class="metric-label">Target for India's Tariffs</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-value">$87B</span>
+                    <span class="metric-label">India's Annual Exports to US</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-section">
+            <button class="filter-btn active" onclick="filterIndustries('all')">All Industries</button>
+            <button class="filter-btn" onclick="filterIndustries('high')">High Benefit ✅</button>
+            <button class="filter-btn" onclick="filterIndustries('neutral')">Neutral Impact ⚠️</button>
+            <button class="filter-btn" onclick="filterIndustries('negative')">Challenges ⚠️</button>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color impact-high"></div>
+                <span>High Benefit - Strong export opportunity</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color impact-neutral"></div>
+                <span>Neutral/Moderate - Mixed or limited impact</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color impact-negative"></div>
+                <span>Challenges - Competitive pressure or exemptions</span>
+            </div>
+        </div>
+
+        <div id="industriesContainer" class="industries-grid"></div>
+
+        <div class="contact-section">
+            <h2 class="contact-title">Expand Your Export Sales with Trade Credit Insurance</h2>
+            <p>Protect your export receivables and access better financing for US market expansion</p>
+            <div class="contact-details">
+                <p><strong>Contact:</strong> Harsh Baid</p>
+                <p>Email: <a href="mailto:harsh.baid@chansar.in" class="contact-link">harsh.baid@chansar.in</a></p>
+                <p>Mobile: <a href="tel:+917003447603" class="contact-link">+91 7003447603</a></p>
+            </div>
+        </div>
+
+        <div class="disclaimer">
+            <div class="disclaimer-title">Disclaimer</div>
+            <p>This dashboard is for informational purposes only and does not constitute financial, legal, or investment advice. The data presented is based on publicly available information as of February 2026 and may change. Trade credit insurance products and their applicability should be evaluated on a case-by-case basis. Chansar Insurance Brokers LLP and its representatives make no warranties or representations regarding the accuracy, completeness, or timeliness of the information provided. Users should conduct their own due diligence and consult with appropriate professionals before making business decisions. Past performance and projections do not guarantee future results.</p>
+        </div>
+    </div>
+
+    <script>
+        const industries = [
+            {
+                name: "IT Services & AI",
+                impact: "high",
+                tariffChange: "No Direct Tariffs (Services)",
+                usExposure: "Largest export sector",
+                details: [
+                    "Symbolic importance with improved sentiment",
+                    "US to buy $500B in Indian tech services through resellers",
+                    "Continues partnerships with Microsoft, Google, Amazon",
+                    "AI-led technology work and cloud services expansion",
+                    "Modest near-term revenue uplift, strong long-term positioning"
+                ],
+                companies: ["Tech Mahindra", "HCLTech", "TCS", "Infosys", "Wipro", "IKS Health", "Sagility"]
+            },
+            {
+                name: "Textiles & Apparel",
+                impact: "high",
+                tariffChange: "50% → 18% (32% reduction)",
+                usExposure: "40% of US textile imports from India",
+                details: [
+                    "Single biggest beneficiary - India supplies 40% of US textile imports",
+                    "Export boost of $4-6 billion annually expected",
+                    "Home textiles and apparel most impacted",
+                    "Restores competitiveness vs Vietnam and Bangladesh",
+                    "Previously suffered 9.8% downtake during tariff period"
+                ],
+                companies: ["Gokaldas Exports", "KPR Mill", "Welspun Living", "Arvind", "Trident", "Indocount Industries", "Kitex"]
+            },
+            {
+                name: "Auto Components",
+                impact: "high",
+                tariffChange: "50% → 18% (32% reduction)",
+                usExposure: "15-45% revenue exposure",
+                details: [
+                    "Second biggest beneficiary after textiles",
+                    "Improved price competitiveness in US market",
+                    "Better order inflows and margin stability expected",
+                    "Companies with foreign plants less exposed to tariffs",
+                    "Strong export orientation benefits from tariff cut"
+                ],
+                companies: ["Bharat Forge", "Motherson Sumi", "Sona Comstar", "Sundram Fasteners", "Samvardhana Motherson"]
+            },
+            {
+                name: "Pharmaceuticals",
+                impact: "high",
+                tariffChange: "0% (Exempt - No change)",
+                usExposure: "50% of US generic drug market",
+                details: [
+                    "Fully exempt from tariffs - major strategic advantage",
+                    "India supplies nearly 50% of US pharmaceutical market",
+                    "Generic drug manufacturing capabilities protected",
+                    "Strong rally expected in US-focused pharma stocks",
+                    "Long-term fundamentals remain robust"
+                ],
+                companies: ["Lupin", "Dr. Reddy's", "Zydus Lifesciences", "Sun Pharma", "Cipla", "Divi's Labs"]
+            },
+            {
+                name: "Gems & Jewellery",
+                impact: "high",
+                tariffChange: "50% → 18% (32% reduction)",
+                usExposure: "Significant export sector",
+                details: [
+                    "Export upside of $4-6 billion annually over three years",
+                    "Reduced from 50% to 18% tariffs",
+                    "Current tariff: 6-8%, potential for further reduction",
+                    "Restored competitiveness in US luxury market",
+                    "Previously flat exports, now positioned for growth"
+                ],
+                companies: ["Titan", "Kalyan Jewellers", "PC Jeweller", "Tribhovandas Bhimji Zaveri"]
+            },
+            {
+                name: "Seafood & Marine Products",
+                impact: "high",
+                tariffChange: "58% → 18% (40% reduction)",
+                usExposure: "50-60% of US seafood imports",
+                details: [
+                    "India accounts for 50-60% of US seafood and shrimp imports",
+                    "Massive tariff relief from 58% (including anti-dumping duties)",
+                    "Immediate beneficiary with zero tariffs on marine products",
+                    "Significant surge expected in export volumes",
+                    "Strong competitive position restored"
+                ],
+                companies: ["Avanti Feeds", "Apex Frozen Foods", "Waterbase", "Devi Seafoods"]
+            },
+            {
+                name: "Specialty Chemicals",
+                impact: "high",
+                tariffChange: "50% → 18% (32% reduction)",
+                usExposure: "7-25% revenue exposure",
+                details: [
+                    "Lower tariff barriers improve price competitiveness",
+                    "Better order inflows expected over time",
+                    "Near-term earnings could face pressure but strong long-term",
+                    "Export-oriented segment benefits significantly",
+                    "Reduced from punitive 50% levels"
+                ],
+                companies: ["Navin Fluorine", "PI Industries", "SRF", "UPL"]
+            },
+            {
+                name: "Engineering & Machinery",
+                impact: "high",
+                tariffChange: "50% → 18% (32% reduction)",
+                usExposure: "5-15% revenue exposure",
+                details: [
+                    "Select engineering goods benefit from improved competitiveness",
+                    "Better capacity utilization over time",
+                    "Margin stability improvements expected",
+                    "Export-oriented manufacturing strengthened",
+                    "Part of global supply chain realignment"
+                ],
+                companies: ["L&T", "Thermax", "Cummins India", "KEI Industries", "Polycab"]
+            },
+            {
+                name: "Footwear & Leather",
+                impact: "high",
+                tariffChange: "50% → 18% (32% reduction)",
+                usExposure: "Export-oriented sector",
+                details: [
+                    "Export upside of $4-6 billion annually expected",
+                    "Tariff reduced from 50% to 18%",
+                    "Current base tariff: 10-20%, significant relief",
+                    "Leather products saw 6.1% downtake during high tariff period",
+                    "Restored competitiveness in US market"
+                ],
+                companies: ["Relaxo Footwears", "Bata India", "Liberty Shoes", "Mirza International"]
+            },
+            {
+                name: "Steel & Aluminium",
+                impact: "neutral",
+                tariffChange: "Section 232 tariffs remain (25%)",
+                usExposure: "~5% exports to US",
+                details: [
+                    "Already covered by Section 232 tariffs (25%)",
+                    "Currently excluded from new deal benefits",
+                    "Domestic demand safeguarded through duties",
+                    "Global pricing pressures still influence performance",
+                    "Shift towards engineered products over raw steel"
+                ],
+                companies: ["Tata Steel", "JSW Steel", "Ratnamani Metals", "Welspun Corp"]
+            },
+            {
+                name: "Electronics & Semiconductors",
+                impact: "neutral",
+                tariffChange: "0% (Exempt - Strategic sector)",
+                usExposure: "Low direct exposure (2-5%)",
+                details: [
+                    "Fully exempt to protect US supply chains",
+                    "Low direct US exposure (2-5% revenue)",
+                    "Smartphones and electronics exemption maintained",
+                    "Focus remains on domestic manufacturing and other markets",
+                    "Strategic importance to US outweighs tariff revenue"
+                ],
+                companies: ["Dixon Technologies", "Kaynes Technology", "Syrma SGS", "Amber Enterprises"]
+            },
+            {
+                name: "Energy & Oil",
+                impact: "neutral",
+                tariffChange: "0% (Exempt - Strategic import)",
+                usExposure: "Importer from US",
+                details: [
+                    "India committed to buying $500B in US energy products",
+                    "Shift away from Russian crude oil (currently 35-40% of imports)",
+                    "Benefits Indian importers, not exporters",
+                    "Energy security strategy being reshaped",
+                    "Oil, coal, and agricultural products included in commitment"
+                ],
+                companies: ["Reliance Industries", "ONGC", "IOC", "BPCL", "HPCL"]
+            },
+            {
+                name: "Agriculture & Dairy",
+                impact: "negative",
+                tariffChange: "India refused to open sector",
+                usExposure: "Protected domestic sector",
+                details: [
+                    "India held firm stance - did not open dairy and agriculture",
+                    "Protects vulnerable domestic farmers",
+                    "Major sticking point in negotiations but India prevailed",
+                    "Dairy products face existing high tariffs (56-81%)",
+                    "Exports face challenges but domestic market protected"
+                ],
+                companies: ["ITC", "Britannia", "Nestle India", "Amul", "Heritage Foods"]
+            },
+            {
+                name: "Solar & Renewable Energy",
+                impact: "negative",
+                tariffChange: "50% tariff (No relief yet)",
+                usExposure: "54% order book exposure",
+                details: [
+                    "Most severely impacted - 27% tariff adds to existing import duties",
+                    "Waaree has 54% of order book linked to US",
+                    "Competitive pressure from domestic US manufacturing",
+                    "Long-term collaboration expected on clean energy",
+                    "Near-term challenges with high tariff burden"
+                ],
+                companies: ["Waaree Energies", "Adani Green", "Tata Power Solar", "Vikram Solar"]
+            },
+            {
+                name: "Automobiles (OEMs)",
+                impact: "neutral",
+                tariffChange: "50% → 18% on components",
+                usExposure: "10-35% exposure",
+                details: [
+                    "Mixed impact - component exports benefit, vehicle exports limited",
+                    "Tata Motors (JLR) has 30-35% US exposure",
+                    "Eicher Motors has 10% US exposure",
+                    "Weaker US GDP growth could slow demand",
+                    "Component suppliers benefit more than vehicle manufacturers"
+                ],
+                companies: ["Tata Motors", "Eicher Motors", "Mahindra & Mahindra", "Maruti Suzuki"]
+            }
+        ];
+
+        function renderIndustries(filter = 'all') {
+            const container = document.getElementById('industriesContainer');
+            const filtered = filter === 'all' 
+                ? industries 
+                : industries.filter(ind => ind.impact === filter);
+
+            container.innerHTML = filtered.map(industry => `
+                <div class="industry-card" data-impact="${industry.impact}">
+                    <div class="industry-header">
+                        <h3 class="industry-name">${industry.name}</h3>
+                        <span class="impact-badge impact-${industry.impact}">
+                            ${industry.impact === 'high' ? '✅ High Benefit' : 
+                              industry.impact === 'neutral' ? '⚠️ Neutral' : 
+                              '⚠️ Challenges'}
+                        </span>
+                    </div>
+                    
+                    <div class="tariff-change">
+                        <strong>Tariff Change:</strong> ${industry.tariffChange}
+                    </div>
+                    
+                    <div class="details">
+                        ${industry.details.map(detail => 
+                            `<div class="detail-item">${detail}</div>`
+                        ).join('')}
+                    </div>
+                    
+                    <div class="key-companies">
+                        <strong>Key Companies:</strong><br>
+                        ${industry.companies.map(company => 
+                            `<span class="company-tag">${company}</span>`
+                        ).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterIndustries(type) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            renderIndustries(type);
+        }
+
+        renderIndustries();
+    </script>
+</body>
+</html>
+
